@@ -10,16 +10,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install dependencies
-        run: vcpkg install libtheora libogg --triplet=x64-windows-static
-      - name: Configure and Build
-        run: |
-          cmake -B build -A x64 -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static -DRETRO_REVISION=3 -DRETRO_USE_MOD_LOADER=ON -DRETRO_DISABLE_PLUS=OFF -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel --config Release
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build Solution
+        run: msbuild RSDKv5U.sln /p:Configuration=Release /p:Platform=x64
       - name: Package
         run: |
           mkdir artifacts
-          Get-ChildItem -Path build -Recurse -Include *.dll,*.exe | Copy-Item -Destination artifacts/
+          Get-ChildItem -Recurse -Include *.dll,*.exe | Where-Object { $_.FullName -notmatch "\\.git\\" } | Copy-Item -Destination artifacts/
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
