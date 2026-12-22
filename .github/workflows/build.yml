@@ -16,8 +16,8 @@ jobs:
           vcpkg integrate install
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
-      - name: Build DX9 DLL
-        run: msbuild RSDKv5U.sln /t:RSDKv5U_dx9 /p:Configuration=Release /p:Platform=x64
+           - name: Build DX9 DLL
+        run: msbuild RSDKv5U\RSDKv5U_dx9.vcxproj /p:Configuration=Release /p:Platform=x64 /p:SolutionDir="$PWD\"
       - name: Package
         run: |
           mkdir artifacts
