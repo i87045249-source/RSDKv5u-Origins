@@ -1,35 +1,25 @@
-name: Build RSDKv5
+name: Build RSDKv5u-Origins
 
 on: workflow_dispatch
 
 jobs:
-  v5-windows-x64:
-    runs-on: windows-2022
-    defaults:
-      run:
-        shell: msys2 {0}
+  build-windows:
+    runs-on: windows-latest
     steps:
-      - name: Checkout 
-        uses: actions/checkout@v2
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Setup MSYS2
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: MINGW64
-          update: true
-          install: pkg-config make git mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2 mingw-w64-x86_64-libogg mingw-w64-x86_64-libtheora
-      - name: Build RSDKv5U + Game
+      - name: Configure and Build
         run: |
-          make -j8 RSDK_REVISION=3
-      - name: Move artifacts
+          cmake -B build -A x64 -DRETRO_DISABLE_PLUS=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+      - name: Package
         run: |
           mkdir artifacts
-          cp ./bin/Windows/DX9/*.exe ./artifacts/ || true
-          cp ./bin/Windows/DX9/*.dll ./artifacts/ || true
-          cp ./bin/Windows/*.dll ./artifacts/ || true
+          Get-ChildItem -Path build -Recurse -Include *.dll,*.exe | Copy-Item -Destination artifacts/
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: v5-windows-x64
+          name: rsdkv5u-origins-win64
           path: artifacts
