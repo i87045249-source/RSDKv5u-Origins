@@ -14,6 +14,8 @@ jobs:
         run: |
           vcpkg install libtheora libogg --triplet=x64-windows
           vcpkg integrate install
+          Copy-Item "C:\vcpkg\installed\x64-windows\lib\ogg.lib" "C:\vcpkg\installed\x64-windows\lib\libogg.lib"
+          Copy-Item "C:\vcpkg\installed\x64-windows\lib\theora.lib" "C:\vcpkg\installed\x64-windows\lib\libtheora_static.lib"
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Build DX9 DLL
